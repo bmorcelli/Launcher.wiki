@@ -63,23 +63,25 @@ To allocate the most desired applications I made as follows:
 |  nvs     |   data |  nvs     |   0x9000 |  0x5000  | 32kb  | System       |
 | otadata  |   data |  ota     |   0xe000 |  0x2000  | 8kb   | System       |
 | test     |    app |   test   |  0x10000 | 0xD0000  | 832kb | Launcher App |
-| app0     |    app |   ota_0  |  0xF0000 | 0x300000 | 3Mb   | Application  |
-| app1     |    app |   ota_1  | 0x3F0000 | 0x300000 | 3Mb   | Application  |
-| spiffs   |   data |  spiffs  | 0x6F0000 | 0x100000 | 1Mb   | Obs2         |
+| app0     |    app |   ota_0  |  0xF0000 | 0x600000 | 6Mb   | Application  |
+| app1     |    app |   ota_1  | 0x6F0000 | 0x80000  | 512kb | Application  |
+| spiffs   |   data |  spiffs  | 0x770000 | 0x80000  | 512kb | Obs2         |
 | coredump |   data | coredump | 0x7F0000 | 0x10000  | 64kb  | System       |
 
 Obs1: This "ota_1" partition with only 256kB is here to garantee that Marauder App would launch, but its OTA function will not work because there are not enough space to install apps there.
 Obs2: I Left a minimal spiffs, as happens in min spiffs config, to avoid problems.
 
-Look that the ´app0´ partition, in both cases, are 3Mb in size, like happens in huge_apps partition configuration, that is used in NEMO and Fstick application.
+Look that the `app0` partition:
+* it is 6Mb in size on Cardputer and M5StickCPlus2, to accommodate Huge apps like Cardputer Demo app
+* 3Mb in size on M5StickC and M5StickCPlus, like happens in huge_apps partition configuration, that is used in NEMO and Fstick application, 
 
-Look to that ´test´ partition, there is where our launcher resides, look that it have limited size in 4Mb devices (M5StickC and Plus), so the Launcher will not have any fancy graphics, to preserve its funcionality.
+Look to that `test` partition, there is where our launcher resides, look that it have limited size in 4Mb devices (M5StickC and Plus), so the Launcher will not have any fancy graphics, to preserve its funcionality.
 
 
 ## Bootloader
 I've programmed a custom bootloader to read the "reboot_reason" and then choose what it will do:
-* If reboot reason is "POWERON_RESET", meaning the it was just turned on, bootloader will choose "test" partition, that will show the splash screen and, if nothing is done, it will do ESP.restart() and restart the device
-* It leeds us into "SW_CPU_RESET" reboot reason, that will let bootloader choose the last OTA valid partition with app.
+* If reboot reason is `POWERON_RESET`, meaning the it was just turned on, bootloader will choose "test" partition, that will show the splash screen and, if nothing is done, it will do ESP.restart() and restart the device
+* It leeds us into `SW_CPU_RESET` reboot reason, that will let bootloader choose the last OTA valid partition with app.
 
 These checks can be done by the application, but is impossible to return to the Launcher unless you change the other application to it, what we don't want to do.
 
