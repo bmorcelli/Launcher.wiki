@@ -12,9 +12,9 @@ So it is allocated in a separated part of your device, and run every time you tu
 The M5Launcher can be divided into three major problems: the Partitioning, the Bootloader and the app itself.
 
 ## Application
-M5Launcher uses the [M5Stack-SD-Updater, by Tobozo](https://github.com/tobozo/M5Stack-SD-Updater) library to install binary files placed on the SD Card into an OTA partition, as if it was installing Over The Air (OTA) but from SD card. 
+M5Launcher uses the "Update.h" library, from espressif, to install binary files placed on the SD Card into an OTA partition, as if it was installing Over The Air (OTA), but from SD card. 
 
-There is nothing special with this process when we are trying to install binaries that get from your Arduino IDE projects, or PlatformIO, or ESP-IDF. These binaries are the compiled program (~project/build/your-board-name/project.ino.bin), starting with the Magic Numbers [E9 05 02] (use HxD software to open a .bin file and these should be the first tree numbers you will see in Hexadecimal).
+There is nothing special with this process when we are trying to install binaries that get from your Arduino IDE projects, or PlatformIO, or ESP-IDF. These binaries are the compiled program (~project/build/your-board-name/project.ino.bin), starting with the Magic Numbers [E9] (use HxD software to open a .bin file and these should be the first tree numbers you will see in Hexadecimal).
 
 The real problem is shown when we try to install the files downloaded from the internet, such as Github projects (like this one) and M5Burner.
 
@@ -22,7 +22,7 @@ These files can be one out of two things: A _Simple Merged Binary_ or a _memory 
 
 ### Simple merged binary
 These files are the composition of the bootloader.bin (starting from 0x1000), partitions.bin (starting from 0x8000) and apllication.bin (starting in 0x10000).
-The space from 0x0 until 0xFFF, and the spaces in between the bootloader endfile and 0x7FFF, is filled with 0xFF, and the application will start from the 0x10000 offset, and you can see that with HxD at that position, and the file will end at the end of the application.bin no matter what is its size.
+The space from 0x0 until 0xFFF (Except in ESP32-s3 - Cardputer), and the spaces in between the bootloader endfile and 0x7FFF, is filled with 0xFF, and the application will start from the 0x10000 offset, and you can see that with HxD at that position, and the file will end at the end of the application.bin no matter what is its size.
 
 ### Memory Dump
 These files are 4Mb (or 8Mb, 16Mb) sharp in size, and the spaces in between 0x0 and bootloader, partitions, application will be filled with what was on the device it was dumped.
@@ -52,8 +52,7 @@ To allocate the most desired applications I made as follows:
 | otadata  |   data |  ota     |   0xe000 |  0x2000  | 8kb   | System       |
 | test     |    app |   test   |  0x10000 | 0x90000  | 576kb | Launcher App |
 | app0     |    app |   ota_0  |  0xA0000 | 0x300000 | 3Mb   | Application  |
-| app1     |    app |   ota_1  | 0x3A0000 | 0x40000  | 256kb | Obs1         |
-| spiffs   |   data |  spiffs  | 0x3E0000 | 0x10000  | 64kB  | Obs2         |
+| spiffs   |   data |  spiffs  | 0x3A0000 | 0x50000  | 320kB | Obs1         |
 | coredump |   data | coredump | 0x3F0000 | 0x10000  | 64kb  | System       |
 
 8Mb partition Table
@@ -64,12 +63,10 @@ To allocate the most desired applications I made as follows:
 | otadata  |   data |  ota     |   0xe000 |  0x2000  | 8kb   | System       |
 | test     |    app |   test   |  0x10000 | 0xD0000  | 832kb | Launcher App |
 | app0     |    app |   ota_0  |  0xF0000 | 0x600000 | 6Mb   | Application  |
-| app1     |    app |   ota_1  | 0x6F0000 | 0x80000  | 512kb | Application  |
-| spiffs   |   data |  spiffs  | 0x770000 | 0x80000  | 512kb | Obs2         |
+| spiffs   |   data |  spiffs  | 0x6F0000 | 0x100000 | 1Mb   | Obs1         |
 | coredump |   data | coredump | 0x7F0000 | 0x10000  | 64kb  | System       |
 
-Obs1: This "ota_1" partition with only 256kB is here to garantee that Marauder App would launch, but its OTA function will not work because there are not enough space to install apps there.
-Obs2: I Left a minimal spiffs, as happens in min spiffs config, to avoid problems.
+Obs1: I Left a minimal spiffs, as happens in min spiffs config, to avoid problems.
 
 Look that the `app0` partition:
 * it is 6Mb in size on Cardputer and M5StickCPlus2, to accommodate Huge apps like Cardputer Demo app
