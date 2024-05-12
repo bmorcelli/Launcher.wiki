@@ -50,9 +50,10 @@ To allocate the most desired applications I made as follows:
 | -------- | ------ | -------- | -------- | -------- | ----- | ------------ |
 |  nvs     |   data |  nvs     |   0x9000 |  0x5000  | 32kb  | System       |
 | otadata  |   data |  ota     |   0xe000 |  0x2000  | 8kb   | System       |
-| test     |    app |   test   |  0x10000 | 0x90000  | 576kb | Launcher App |
-| app0     |    app |   ota_0  |  0xA0000 | 0x300000 | 3Mb   | Application  |
-| spiffs   |   data |  spiffs  | 0x3A0000 | 0x50000  | 320kB | Obs1         |
+| test     |    app |   test   |  0x10000 | 0x160000 | 1,6Mb | Launcher App |
+| app0     |    app |   ota_0  | 0x170000 | 0x220000 | 2,2Mb | Application  |
+| vfs      |   data |   FAT    | 0x390000 | 0x10000  | 64kb  | Obs1         |
+| spiffs   |   data |  spiffs  | 0x3A0000 | 0x50000  | 320kB | Obs2         |
 | coredump |   data | coredump | 0x3F0000 | 0x10000  | 64kb  | System       |
 
 8Mb partition Table
@@ -61,18 +62,20 @@ To allocate the most desired applications I made as follows:
 | -------- | ------ | -------- | -------- | -------- | ----- | ------------ |
 |  nvs     |   data |  nvs     |   0x9000 |  0x5000  | 32kb  | System       |
 | otadata  |   data |  ota     |   0xe000 |  0x2000  | 8kb   | System       |
-| test     |    app |   test   |  0x10000 | 0xD0000  | 832kb | Launcher App |
-| app0     |    app |   ota_0  |  0xF0000 | 0x600000 | 6Mb   | Application  |
-| spiffs   |   data |  spiffs  | 0x6F0000 | 0x100000 | 1Mb   | Obs1         |
+| test     |    app |   test   |  0x10000 | 0x1F0000 | 1,9Mb | Launcher App |
+| app0     |    app |   ota_0  | 0x200000 | 0x470000 | 4,7Mb | Application  |
+| vfs      |   data |  FAT     | 0x670000 | 0x80000  | 512kb | Obs1         |
+| spiffs   |   data |  spiffs  | 0x6F0000 | 0x100000 | 1Mb   | Obs2         |
 | coredump |   data | coredump | 0x7F0000 | 0x10000  | 64kb  | System       |
 
-Obs1: I Left a minimal spiffs, as happens in min spiffs config, to avoid problems.
+Obs1: FAT partition to allow micropython apps (UIFlow and MicroHydra) work.
+Obs2: SPIFFSs partition, to work with applications such as OrcaOne.
 
 Look that the `app0` partition:
-* it is 6Mb in size on Cardputer and M5StickCPlus2, to accommodate Huge apps like Cardputer Demo app
-* 3Mb in size on M5StickC and M5StickCPlus, like happens in huge_apps partition configuration, that is used in NEMO and Fstick application, 
+* it is 4,7MbMb in size on Cardputer and M5StickCPlus2, to accommodate Huge apps like Cardputer Demo app
+* 2,2Mb in size on M5StickC and M5StickCPlus, that can acommodate almost all firmwares in the M5Burner 
 
-Look to that `test` partition, there is where our launcher resides, look that it have limited size in 4Mb devices (M5StickC and Plus), so the Launcher will not have any fancy graphics, to preserve its funcionality.
+Look to that `test` partition, there is where our launcher resides, look that it have limited size in 4Mb devices (M5StickC and Plus), Loucher is using 99% of its capacity, so the Launcher will not have new functionalities there.
 
 
 ## Bootloader
