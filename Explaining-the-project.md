@@ -48,13 +48,11 @@ To allocate the most desired applications I made as follows:
 
 | # Name   |   Type | SubType  |  Offset  |   Size   | Size  | For What     |
 | -------- | ------ | -------- | -------- | -------- | ----- | ------------ |
-|  nvs     |   data |  nvs     |   0x9000 |  0x5000  | 32kb  | System       |
-| otadata  |   data |  ota     |   0xe000 |  0x2000  | 8kb   | System       |
-| test     |    app |   test   |  0x10000 | 0x160000 | 1,6Mb | Launcher App |
-| app0     |    app |   ota_0  | 0x170000 | 0x220000 | 2,2Mb | Application  |
-| vfs      |   data |   FAT    | 0x390000 | 0x10000  | 64kb  | Obs1         |
-| spiffs   |   data |  spiffs  | 0x3A0000 | 0x50000  | 320kB | Obs2         |
-| coredump |   data | coredump | 0x3F0000 | 0x10000  | 64kb  | System       |
+|  nvs     |   data |  nvs     |   0x9000 |  0x5000  |   -   | System       |
+| otadata  |   data |  ota     |   0xe000 |  0x2000  |   -   | System       |
+| test     |    app |   test   |  0x10000 | 0x170000 | 1,47Mb| Launcher App |
+| app0     |    app |   ota_0  | 0x180000 | 0x260000 | 2,4Mb | Application  |
+| spiffs   |   data |  spiffs  | 0x3E0000 | 0x20000  | 128kB | Obs2         |
 
 8Mb partition Table
 
@@ -62,21 +60,54 @@ To allocate the most desired applications I made as follows:
 | -------- | ------ | -------- | -------- | -------- | ----- | ------------ |
 |  nvs     |   data |  nvs     |   0x9000 |  0x5000  | 32kb  | System       |
 | otadata  |   data |  ota     |   0xe000 |  0x2000  | 8kb   | System       |
-| test     |    app |   test   |  0x10000 | 0x1F0000 | 1,9Mb | Launcher App |
-| app0     |    app |   ota_0  | 0x200000 | 0x470000 | 4,7Mb | Application  |
+| test     |    app |   test   |  0x10000 | 0x180000 | 1,53Mb| Launcher App |
+| app0     |    app |   ota_0  | 0x190000 | 0x4E0000 | 4,9Mb | Application  |
 | vfs      |   data |  FAT     | 0x670000 | 0x80000  | 512kb | Obs1         |
 | spiffs   |   data |  spiffs  | 0x6F0000 | 0x100000 | 1Mb   | Obs2         |
 | coredump |   data | coredump | 0x7F0000 | 0x10000  | 64kb  | System       |
 
-Obs1: FAT partition to allow micropython apps (UIFlow and MicroHydra) work.
+
+16Mb partition Table
+
+| # Name   |   Type | SubType  |  Offset  |   Size   | Size  | For What     |
+| -------- | ------ | -------- | -------- | -------- | ----- | ------------ |
+|  nvs     |   data |  nvs     |   0x9000 |  0x5000  | 32kb  | System       |
+| otadata  |   data |  ota     |   0xe000 |  0x2000  | 8kb   | System       |
+| test     |    app |   test   |  0x10000 | 0x1F0000 | 1,9Mb | Launcher App |
+| app0     |    app |   ota_0  | 0x200000 | 0x800000 | 8,0Mb | Application  |
+| sys      |   data |  FAT     | 0xA00000 | 0x100000 | 1Mb   | Obs1         |
+| vfs      |   data |  FAT     | 0xB00000 | 0x200000 | 2Mb   | Obs1         |
+| spiffs   |   data |  spiffs  | 0xD00000 | 0x2F0000 | 2,9Mb | Obs2         |
+| coredump |   data | coredump | 0x7F0000 | 0x10000  | 64kb  | System       |
+
+Obs1: FAT partition to allow micropython apps (UIFlow, CircuitPython and MicroHydra) work.
 Obs2: SPIFFSs partition, to work with applications such as OrcaOne.
 
 Look that the `app0` partition:
-* it is 4,7MbMb in size on Cardputer and M5StickCPlus2, to accommodate Huge apps like Cardputer Demo app
-* 2,2Mb in size on M5StickC and M5StickCPlus, that can acommodate almost all firmwares in the M5Burner 
+* it is 4,9MbMb in size on Cardputer and M5StickCPlus2, to accommodate Huge apps like Cardputer Demo app
+* 2,4Mb in size on M5StickC and M5StickCPlus, that can acommodate almost all firmwares in the M5Burner 
 
 Look to that `test` partition, there is where our launcher resides, look that it have limited size in 4Mb devices (M5StickC and Plus), Loucher is using 99% of its capacity, so the Launcher will not have new functionalities there.
 
+## changing Partitions
+Now you can change the partitions settings on Cardputer and StickCs. to do that you must:
+- Navigate to CFG (4th icon to the Right)
+- Choose "Part Change"
+- Choose the partition scheme you desire
+
+Options:
+StickC Plus 2 and Cardputer (8Mb flash)
+- Default
+- Doom (6.4Mb of APP partition)
+- UIFlow (4,5Mb App partition, 1Mb FAT sys and 0,9Mb FAT vfs)
+
+StickC and StickC Plus (4Mb flash)
+- Default
+- Orca (2Mb APP partition and 512kb Spiffs)
+
+Core and Core2 (16Mb flash)
+- Default
+* Doesn't need any other option atm.
 
 ## Bootloader
 I've programmed a custom bootloader to read the "reboot_reason" and then choose what it will do:
