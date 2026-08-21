@@ -2,7 +2,7 @@
 
 Launcher installs ESP32 firmware binaries. The most common sources are the Launcher online catalog, M5Burner, GitHub releases, and binaries you compile yourself.
 
-Use firmware built for your exact device or a compatible target. A binary for the wrong chip, flash size, screen, touch controller, keyboard, or pinout may fail to boot or may not work correctly.
+Use firmware built for your exact device or a compatible target. A binary for the wrong chip, flash size, screen, touch controller, keyboard, or pinout may fail to boot or may not work correctly. If you are unsure which target your board is, check [Supported devices](https://github.com/bmorcelli/Launcher/wiki/Supported-devices).
 
 ## Launcher catalog
 
@@ -12,6 +12,10 @@ The easiest path is the Launcher catalog:
 - Flasher and project page: https://bmorcelli.github.io/Launcher/
 
 Launcher itself also uses the online firmware API through the `OTA` menu. From the device you can browse firmware, search, filter starred entries, pick versions, install directly, download to SD, or add entries to Favorites.
+
+Firmware downloaded to the SD card is tracked in `downloaded.json` inside your downloads folder. `OTA > Check for Updates` compares that list against LauncherHub and lists the entries with a newer version, so you can update one firmware or pick `[Update All]` to fetch every new file at once.
+
+Some catalog entries are published as several files — `bootloader.bin`, `partitions.bin`, `firmware.bin`, and `data.bin`. Launcher downloads each part and merges them into one file on the SD card before flashing. No extra steps are needed on your side.
 
 ## M5Burner
 
@@ -73,6 +77,8 @@ You can install binaries produced by Arduino IDE, PlatformIO, or ESP-IDF.
 
 Launcher checks the image and chooses or creates a suitable app partition when possible.
 
+On devices with a keyboard, the same file menu offers `Bind to key`. A bound binary can then be installed from the main menu with a single key press. Bindings are managed in `CFG > Manage shortcuts`.
+
 ## Installing from WebUI
 
 1. Open `WUI` in Launcher.
@@ -104,11 +110,23 @@ Avoid these unless you know the layout:
 - images that require custom flashing steps not represented in the file
 - firmware that depends on an unsupported external filesystem layout
 
-## UIFlow and MicroPython notes
+## UIFlow, Tactility, and MicroPython notes
 
-UIFlow2, CircuitPython, and MicroHydra-style firmware often need FAT data partitions such as `vfs` or `sys`. Launcher can create and restore FAT partitions when the install layout requires them.
+UIFlow2, CircuitPython, Tactility, and MicroHydra-style firmware often need FAT data partitions such as `vfs` or `sys`. Launcher can create and restore FAT partitions when the install layout requires them.
+
+FAT partitions labelled `sys` or `system` are copied whole. Other data partitions, FAT or LittleFS, are copied and resized instead of being reformatted, which is what keeps this class of firmware working after an install. Data partitions are created with the label declared in the firmware's own partition table, so firmware with non-standard labels — xiaozhi-esp32, for example — installs correctly.
 
 UIFlow 1 is a known compatibility problem and is not expected to work reliably with Launcher.
+
+## Keeping your data across reinstalls
+
+When a firmware owns a data partition, Launcher can back it up to the SD card under `/bkp` and remember which firmware it belongs to. Reinstalling that firmware then offers to restore its data.
+
+- Turn on `CFG > Auto Backup` so removing or overwriting an app offers a backup first.
+- Back up or restore manually from the app's menu entry (`Backup Data`), from `PMan`, or from the WebUI `Partitions` page.
+- Use `Associate to Bin` in `PMan` to link an existing data partition to the firmware that owns it.
+
+An SD card is required for backups.
 
 ## Troubleshooting
 
@@ -120,5 +138,6 @@ If a binary does not install:
 - check that the SD card is FAT32 and MBR
 - rename files with simple characters if the source used special characters
 - use the Partition Manager to confirm there is enough app space
+- on a device with no keyboard or touchscreen, set up WiFi over the serial port with `wifi add <SSID> <PWD>` — see [Serial interface](https://github.com/bmorcelli/Launcher/wiki/Serial-interface)
 
 If a firmware boots but its files are missing, back up the current data partition, reinstall with SPIFFS/FAT data enabled, or restore the required data partition from a known-good backup.
