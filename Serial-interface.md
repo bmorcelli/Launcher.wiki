@@ -51,6 +51,12 @@ Example, the common case for a device with no input hardware:
 
 ```
 wifi add MyNetworkSSID MyN37w0rkPWD
+// Using Spaces on SSID
+wifi add "My Network SSID" MyN37w0rkPWD
+// Using Spaces on PWD
+wifi add MyNetworkSSID "My N37w0rk PWD"
+// Using spaces on both entries
+wifi add "My Network SSID" "My N37w0rk PWD"
 ```
 
 Saved passwords are encrypted before being written to NVS and `config.conf`.
